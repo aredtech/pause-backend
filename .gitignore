@@ -1,0 +1,31 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+firebase-debug.log*
+
+# Runtime config
+.env
+functions/.env
+.runtimeconfig.json
+
+# Build artifacts
+functions/lib/
+functions/ts3.4/
+
+# Dependencies
+node_modules/
+functions/node_modules/
+
+# OS keys
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Firebase
+.firebase/

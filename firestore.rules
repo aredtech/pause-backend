@@ -1,0 +1,29 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // User Profiles:
+    // - Users can read and update their own profile (e.g. settings)
+    // - Only backend usually creates/deletes, but allowing create for signup is common if client does it. 
+    //   Here we assume strict backend control or client create on auth.
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Subscriptions:
+    // - Users can read their status
+    // - ONLY Backend (Cloud Functions) can write strict billing data
+    match /subscriptions/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow write: if false; // Admin SDK only
+    }
+
+    // Analysis Results:
+    // - Users can read their AI insights
+    // - ONLY Backend (Cloud Functions) writes these rules
+    match /analysis_results/{userId}/{document=**} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow write: if false; // Admin SDK only
+    }
+  }
+}
