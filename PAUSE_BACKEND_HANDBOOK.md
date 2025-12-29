@@ -232,7 +232,18 @@ firebase deploy --only functions:api
 
 ---
 
-## SECTION 12 – Scaling & Cost Optimization
+## SECTION 12 – Postman Collection
+
+I have generated a Postman collection to help you test the API.
+1. File: `pause_api_collection.json` (in root directory)
+2. Import this file into Postman.
+3. **Variables**:
+   - `baseUrl`: Default is localhost. Update to your Cloud URL after deploy.
+   - `authToken`: Paste a valid Firebase ID Token here (Authorization header is set automatically).
+   
+---
+
+## SECTION 13 – Scaling & Cost Optimization
 
 1. **Memory:** Set `analyzeOnDemand` to 1GB or 2GB RAM as parsing large JSON is memory intensive.
 2. **Firestore Reads:** The data model relies on Metadata (`users`) + Subcollections (`analysis_results`). This is scalable. Data upload stores metadata only; blobs should go to Google Cloud Storage (cheaper than Firestore for large JSONs).
