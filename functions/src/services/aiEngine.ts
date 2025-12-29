@@ -1,11 +1,11 @@
-import OpenAI from 'openai';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 import { config } from '../config/env';
 import { AnalysisResult } from '../types';
 import * as admin from 'firebase-admin';
 
-const openai = new OpenAI({
-    apiKey: config.openai.apiKey,
-});
+// Initialize Gemini
+const genAI = new GoogleGenerativeAI(config.gemini.apiKey);
+const model = genAI.getGenerativeModel({ model: "gemini-pro" });
 
 const SYSTEM_PROMPT = `
 You are a financial coach for "Pause AI".
@@ -23,37 +23,39 @@ Keep insights actionable. Nudges should be friendly but firm.
 export const analyzeSpending = async (uid: string, snapshotData: any): Promise<AnalysisResult> => {
     // 1. Pre-process/Normalize data (omitted for brevity, assume snapshotData is clean)
 
-    // 2. Call LLM
-    const completion = await openai.chat.completions.create({
-        messages: [
-            { role: "system", content: SYSTEM_PROMPT },
-            { role: "user", content: JSON.stringify(snapshotData) }
-        ],
-        model: "gpt-4-turbo-preview",
-        response_format: { type: "json_object" },
-    });
+    // 2. Call Gemini
+    const prompt = `${SYSTEM_PROMPT}\n\nUser Data: ${JSON.stringify(snapshotData)}`;
 
-    const content = completion.choices[0].message.content;
-    if (!content) throw new Error('AI returned empty response');
+    try {
+        const result = await model.generateContent(prompt);
+        const response = await result.response;
+        const text = response.text();
 
-    const parsed = JSON.parse(content);
+        // Gemini may wrap JSON in markdown blocks like ```json ... ```
+        const jsonString = text.replace(/```json\n|```/g, '').trim();
+        const parsed = JSON.parse(jsonString);
 
-    // 3. Construct Result
-    const result: AnalysisResult = {
-        uid,
-        timestamp: admin.firestore.Timestamp.now(),
-        insights: parsed.insights || [],
-        forecast: parsed.prediction || { daysLeft: 0, endOfMonthBalance: 0 },
-        risk: parsed.risk || [],
-        nudge: parsed.nudge || "Keep tracking your expenses!",
-    };
+        // 3. Construct Result
+        const analysisResult: AnalysisResult = {
+            uid,
+            timestamp: admin.firestore.Timestamp.now(),
+            insights: parsed.insights || [],
+            forecast: parsed.prediction || { daysLeft: 0, endOfMonthBalance: 0 },
+            risk: parsed.risk || [],
+            nudge: parsed.nudge || "Keep tracking your expenses!",
+        };
 
-    // 4. Save to Firestore
-    await admin.firestore()
-        .collection('analysis_results')
-        .doc(uid)
-        .collection('snapshots')
-        .add(result);
+        // 4. Save to Firestore
+        await admin.firestore()
+            .collection('analysis_results')
+            .doc(uid)
+            .collection('snapshots')
+            .add(analysisResult);
 
-    return result;
+        return analysisResult;
+
+    } catch (error) {
+        console.error('Gemini Analysis failed:', error);
+        throw new Error('AI analysis failed');
+    }
 };

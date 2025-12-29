@@ -15,7 +15,7 @@ graph TD
         API --> Auth[Firebase Auth]
         API --> Billing[Google Play API]
         API --> DB[Firestore]
-        API --> AI[OpenAI GPT-4]
+        API --> AI[Google Gemini]
     end
     
     Billing -->|Verify| DB
@@ -103,11 +103,33 @@ I have created `firestore.rules` and `firestore.indexes.json` for you.
 Create a `.env` file in `/functions/` (or use `firebase functions:config:set` for production):
 
 ```ini
-OPENAI_API_KEY=sk-...
+GEMINI_API_KEY=AIzaSy...
 GOOGLE_PLAY_SERVICE_ACCOUNT_EMAIL=firebase-adminsdk-xxx@project.iam.gserviceaccount.com
 GOOGLE_PLAY_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n..."
-ENCRYPTION_KEY=32_char_random_string_for_device_sync
-```
+
+### How to specific values:
+
+1.  **GEMINI_API_KEY**:
+    *   Go to [Google AI Studio](https://aistudio.google.com/app/apikey).
+    *   Click "Create API Key" (select your Firebase project if available, or a new project).
+
+2.  **GOOGLE_PLAY_SERVICE_ACCOUNT_EMAIL**:
+    *   Go to **Google Play Console** -> Setup -> API Access.
+    *   Click "Create new service account" -> Navigate to Google Cloud Console.
+    *   Create a reusable Service Account (Role: "Service Account User").
+    *   Copy the email address (e.g., `api-access@your-project.iam.gserviceaccount.com`).
+
+3.  **GOOGLE_PLAY_PRIVATE_KEY**:
+    *   In the Google Cloud Console (for the service account above), go to the **Keys** tab.
+    *   Click "Add Key" -> "Create new key" -> JSON.
+    *   Open the downloaded JSON file. Copy the value of `private_key`.
+    *   **Important**: When pasting into `.env`, typically keep it as a single line with `\n` characters if your parser expects that, or wrap it in quotes.
+
+4.  **ENCRYPTION_KEY**:
+    *   Run this in your terminal to generate a secure random key:
+        ```bash
+        openssl rand -hex 32
+        ```
 
 ---
 
@@ -169,7 +191,7 @@ When `/billing/verifyGooglePlayToken` is called:
 
 Located in `functions/src/services/aiEngine.ts`.
 
-**System Prompt:**
+**System Prompt (Gemini Pro):**
 > "You are a financial coach for Pause AI. Analyze the provided JSON summary. Output valid JSON with keys: insights, prediction, risk, nudge."
 
 **Input:** JSON summary of spending.

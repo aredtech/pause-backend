@@ -2,8 +2,8 @@ import * as dotenv from 'dotenv';
 dotenv.config();
 
 export const config = {
-    openai: {
-        apiKey: process.env.OPENAI_API_KEY || '',
+    gemini: {
+        apiKey: process.env.GEMINI_API_KEY || '',
     },
     googlePlay: {
         serviceAccountEmail: process.env.GOOGLE_PLAY_SERVICE_ACCOUNT_EMAIL || '',
