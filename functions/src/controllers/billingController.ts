@@ -20,12 +20,27 @@ export const verifyPlayToken = async (req: Request, res: Response) => {
     const result = await verifyGooglePlayPurchase(uid, packageName, productId, purchaseToken);
 
     if (result.isValid) {
-        await updateUserSubscription(uid, result.plan, {
-            purchaseToken, productId, packageName, expiresAt: admin.firestore.Timestamp.fromMillis(result.expiresAt || 0)
+        await updateUserSubscription(uid, result.plan, result.period, {
+            purchaseToken, 
+            productId, 
+            packageName, 
+            expiresAt: admin.firestore.Timestamp.fromMillis(result.expiresAt || 0),
+            autoRenewing: result.autoRenewing,
+            status: result.status
         });
-        res.json({ success: true, plan: result.plan });
+        res.json({ 
+            success: true, 
+            plan: result.plan,
+            period: result.period,
+            autoRenewing: result.autoRenewing,
+            expiresAt: result.expiresAt
+        });
     } else {
-        res.status(400).json({ success: false, error: 'Invalid or expired token' });
+        res.status(400).json({ 
+            success: false, 
+            error: 'Invalid or expired token',
+            status: result.status
+        });
     }
 };
 

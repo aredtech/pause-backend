@@ -29,3 +29,6 @@ Thumbs.db
 
 # Firebase
 .firebase/
+
+# Google Cloud Credentials
+pause-personal-finance-c475b6c81b6e.json
